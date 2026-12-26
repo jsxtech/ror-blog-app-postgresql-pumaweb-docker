@@ -1,14 +1,15 @@
 <h1>Posts</h1>
 <%= form_with url: posts_path, method: :get do %>
+  <%= hidden_field_tag :category_id, params[:category_id] if params[:category_id].present? %>
   <%= text_field_tag :q, params[:q], placeholder: 'Search posts...' %>
   <%= submit_tag 'Search' %>
 <% end %>
 
 <% if @categories.any? %>
   <div>
-    <%= link_to 'All', posts_path %> |
+    <%= link_to 'All', posts_path(q: params[:q]) %> |
     <% @categories.each do |cat| %>
-      <%= link_to cat.name, posts_path(category_id: cat.id) %> |
+      <%= link_to cat.name, posts_path(category_id: cat.id, q: params[:q]) %> |
     <% end %>
   </div>
 <% end %>

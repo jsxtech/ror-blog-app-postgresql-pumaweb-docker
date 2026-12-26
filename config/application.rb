@@ -1,5 +1,6 @@
 require_relative 'boot'
 require 'rails/all'
+require 'kaminari'
 
 module RorApp
   class Application < Rails::Application
