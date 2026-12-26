@@ -7,5 +7,6 @@ class Post < ApplicationRecord
 
   scope :published, -> { where(published: true) }
   scope :drafts, -> { where(published: false) }
+  scope :visible_to, ->(viewer) { viewer ? published.or(where(user: viewer)) : published }
   scope :popular, -> { order(views_count: :desc) }
 end
