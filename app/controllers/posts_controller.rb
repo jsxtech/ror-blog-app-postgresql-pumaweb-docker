@@ -4,17 +4,14 @@ class PostsController < ApplicationController
   before_action :authorize_user, only: [:edit, :update, :destroy]
 
   def index
-    @posts = if current_user
-      Post.where(published: true).or(Post.where(user: current_user)).includes(:user, :category, :comments)
-    else
-      Post.published.includes(:user, :category, :comments)
-    end
+    @posts = Post.visible_to(current_user).includes(:user, :category, :comments)
     @posts = @posts.where(category_id: params[:category_id]) if params[:category_id].present?
     if params[:q].present?
-      query = Post.sanitize_sql_like(params[:q])
-      @posts = @posts.where("title ILIKE ? OR content ILIKE ?", "%#{query}%", "%#{query}%")
+      # Use an explicit escape character so SQLite and PostgreSQL agree on literal wildcards.
+      query = Post.sanitize_sql_like(params[:q], "!")
+      @posts = @posts.where("LOWER(title) LIKE LOWER(:q) ESCAPE '!' OR LOWER(content) LIKE LOWER(:q) ESCAPE '!'", q: "%#{query}%")
     end
-    @posts = @posts.order(created_at: :desc).page(params[:page]).per(ApplicationHelper::POSTS_PER_PAGE)
+    @posts = @posts.order(created_at: :desc, id: :desc).page(params[:page]).per(ApplicationHelper::POSTS_PER_PAGE)
     @categories = Category.all
   end
 
